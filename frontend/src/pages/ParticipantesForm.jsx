@@ -240,6 +240,14 @@ function ParticipanteForm() {
 
             <div className="form-actions">
               <button
+                type="button"
+                className="btn-cancel"
+                onClick={() => navigate("/participantes")}
+                disabled={isSubmitting}
+              >
+                <span>Cancelar</span>
+              </button>
+              <button
                 type="submit"
                 className="btn-submit"
                 disabled={isSubmitting}
@@ -251,14 +259,6 @@ function ParticipanteForm() {
                     ? "Salvar Alterações"
                     : "Cadastrar Participante"}
                 </span>
-              </button>
-              <button
-                type="button"
-                className="btn-cancel"
-                onClick={() => navigate("/participantes")}
-                disabled={isSubmitting}
-              >
-                <span>Cancelar</span>
               </button>
             </div>
           </form>
