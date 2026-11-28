@@ -11,6 +11,8 @@ export default function Participantes() {
   const [busca, setBusca] = useState("");
   const [filtroNivel, setFiltroNivel] = useState("Todos");
   const [toastMessage, setToastMessage] = useState("");
+  const [pagina, setPagina] = useState(0);
+  const PAGE_SIZE = 10;
   const navigate = useNavigate();
 
   const carregarParticipantes = async () => {
@@ -92,6 +94,7 @@ export default function Participantes() {
   };
 
   const participantesFiltrados = useMemo(() => {
+    setPagina(0); // resetar para primeira página ao filtrar
     return participantes.filter((p) => {
       const termo = busca.toLowerCase();
 
@@ -106,6 +109,12 @@ export default function Participantes() {
       return matchBusca && matchNivel;
     });
   }, [participantes, busca, filtroNivel]);
+
+  const totalPaginas = Math.ceil(participantesFiltrados.length / PAGE_SIZE);
+  const participantesPagina = participantesFiltrados.slice(
+    pagina * PAGE_SIZE,
+    pagina * PAGE_SIZE + PAGE_SIZE
+  );
 
   const total = participantes.length;
   const totalEstudantes = participantes.filter(
@@ -227,8 +236,8 @@ export default function Participantes() {
                     <button type="button" onClick={carregarParticipantes}>Tentar novamente</button>
                   </td>
                 </tr>
-              ) : participantesFiltrados.length > 0 ? (
-                participantesFiltrados.map((p) => (
+              ) : participantesPagina.length > 0 ? (
+                participantesPagina.map((p) => (
                   <tr key={p.id}>
                     <td className="cell-id">{p.id}</td>
                     <td className="cell-name">{p.nome}</td>
@@ -271,6 +280,33 @@ export default function Participantes() {
             </tbody>
           </table>
         </div>
+
+        {/* Paginação */}
+        {totalPaginas > 1 && (
+          <div className="paginacao-bar">
+            <button
+              className="btn-paginacao"
+              disabled={pagina === 0}
+              onClick={() => setPagina((p) => p - 1)}
+              aria-label="Página anterior"
+            >
+              &#8592; Anterior
+            </button>
+
+            <span className="paginacao-info">
+              Página {pagina + 1} de {totalPaginas}
+            </span>
+
+            <button
+              className="btn-paginacao"
+              disabled={pagina >= totalPaginas - 1}
+              onClick={() => setPagina((p) => p + 1)}
+              aria-label="Próxima página"
+            >
+              Próxima &#8594;
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );
