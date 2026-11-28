@@ -31,16 +31,15 @@ class Atividade {
             horario_fim,
             sala,
             evento_id,
-            palestrante_id,
-            idInscricao
+            palestrante_id
         } = dados;
 
         const [resultado] = await conexao.execute(
             `INSERT INTO Atividade
             (descricao, tipo, titulo, carga_horaria, vagas, data,
              horario_inicio, horario_fim, sala, evento_id,
-             palestrante_id, idInscricao)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             palestrante_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 descricao,
                 tipo,
@@ -52,8 +51,7 @@ class Atividade {
                 horario_fim,
                 sala,
                 evento_id,
-                palestrante_id,
-                idInscricao
+                palestrante_id
             ]
         );
 
@@ -72,15 +70,14 @@ class Atividade {
             horario_fim,
             sala,
             evento_id,
-            palestrante_id,
-            idInscricao
+            palestrante_id
         } = dados;
 
         await conexao.execute(
             `UPDATE Atividade SET
             descricao = ?, tipo = ?, titulo = ?, carga_horaria = ?,
             vagas = ?, data = ?, horario_inicio = ?, horario_fim = ?,
-            sala = ?, evento_id = ?, palestrante_id = ?, idInscricao = ?
+            sala = ?, evento_id = ?, palestrante_id = ?
             WHERE id = ?`,
             [
                 descricao,
@@ -94,7 +91,6 @@ class Atividade {
                 sala,
                 evento_id,
                 palestrante_id,
-                idInscricao,
                 id
             ]
         );
