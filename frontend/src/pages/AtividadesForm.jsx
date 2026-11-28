@@ -19,8 +19,7 @@ function AtividadesForm() {
         horario_fim: "",
         sala: "",
         evento_id: "",
-        palestrante_id: "",
-        idInscricao: ""
+        palestrante_id: ""
     });
 
     const [eventos, setEventos] = useState([]);
@@ -77,10 +76,7 @@ function AtividadesForm() {
                     carga_horaria: Number(formulario.carga_horaria),
                     vagas: Number(formulario.vagas),
                     evento_id: Number(formulario.evento_id),
-                    palestrante_id: Number(formulario.palestrante_id),
-                    idInscricao: formulario.idInscricao
-                        ? Number(formulario.idInscricao)
-                        : null
+                    palestrante_id: Number(formulario.palestrante_id)
                 })
             });
 
@@ -130,7 +126,6 @@ function AtividadesForm() {
                                 onChange={handleChange}
                             >
                                 <option value="Palestra">Palestra</option>
-                                <option value="Workshop">Workshop</option>
                                 <option value="Minicurso">Minicurso</option>
                             </select>
                         </label>
