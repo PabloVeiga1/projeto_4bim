@@ -1,6 +1,44 @@
 
 import Atividade from "../models/Atividade.js";
 
+const TIPOS_VALIDOS = ["Palestra", "Minicurso"];
+
+function validarAtividade(dados) {
+    const obrigatorios = [
+        "titulo", "tipo", "descricao", "carga_horaria", "vagas", "data",
+        "horario_inicio", "horario_fim", "sala", "evento_id", "palestrante_id"
+    ];
+
+    const faltando = obrigatorios.filter(
+        (campo) => dados[campo] === undefined || dados[campo] === null || dados[campo] === ""
+    );
+
+    if (faltando.length > 0) {
+        return `Campos obrigatórios não informados: ${faltando.join(", ")}.`;
+    }
+
+    if (!TIPOS_VALIDOS.includes(dados.tipo)) {
+        return `Tipo inválido. Use: ${TIPOS_VALIDOS.join(" ou ")}.`;
+    }
+
+    return null;
+}
+
+function tratarErroBanco(erro, res, mensagemPadrao) {
+    if (erro.code === "ER_NO_REFERENCED_ROW_2") {
+        return res.status(400).json({
+            message: "Evento ou palestrante informado não existe.",
+            erro: erro.message
+        });
+    }
+
+    console.error(mensagemPadrao, erro);
+    return res.status(500).json({
+        message: mensagemPadrao,
+        erro: erro.message
+    });
+}
+
 class AtividadeController {
     static async listar(req, res) {
         try {
@@ -35,6 +73,12 @@ class AtividadeController {
 
     static async criar(req, res) {
         try {
+            const mensagemErro = validarAtividade(req.body);
+
+            if (mensagemErro) {
+                return res.status(400).json({ message: mensagemErro });
+            }
+
             const id = await Atividade.criar(req.body);
 
             return res.status(201).json({
@@ -42,10 +86,7 @@ class AtividadeController {
                 id
             });
         } catch (erro) {
-            return res.status(500).json({
-                message: "Erro ao cadastrar atividade.",
-                erro: erro.message
-            });
+            return tratarErroBanco(erro, res, "Erro ao cadastrar atividade.");
         }
     }
 
@@ -59,16 +100,19 @@ class AtividadeController {
                 });
             }
 
+            const mensagemErro = validarAtividade(req.body);
+
+            if (mensagemErro) {
+                return res.status(400).json({ message: mensagemErro });
+            }
+
             await Atividade.atualizar(req.params.id, req.body);
 
             return res.status(200).json({
                 message: "Atividade atualizada com sucesso!"
             });
         } catch (erro) {
-            return res.status(500).json({
-                message: "Erro ao atualizar atividade.",
-                erro: erro.message
-            });
+            return tratarErroBanco(erro, res, "Erro ao atualizar atividade.");
         }
     }
 
