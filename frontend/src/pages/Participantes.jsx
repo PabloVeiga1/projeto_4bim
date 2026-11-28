@@ -290,7 +290,7 @@ export default function Participantes() {
               onClick={() => setPagina((p) => p - 1)}
               aria-label="Página anterior"
             >
-              &#8592; Anterior
+              Anterior
             </button>
 
             <span className="paginacao-info">
@@ -303,7 +303,7 @@ export default function Participantes() {
               onClick={() => setPagina((p) => p + 1)}
               aria-label="Próxima página"
             >
-              Próxima &#8594;
+              Próxima
             </button>
           </div>
         )}
