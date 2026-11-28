@@ -10,7 +10,7 @@ export default function RecuperarSenha() {
     e.preventDefault();
     try {
       const response = await fetch("http://localhost:3000/api/recuperar-senha", {
-        method: "POST",
+        method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
