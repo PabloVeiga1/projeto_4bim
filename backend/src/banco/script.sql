@@ -148,14 +148,34 @@ VALUES
 (10, 'Construção de robôs.', 'Minicurso', 'Robótica na Prática', 4, 20, '2026-12-18 08:00:00', '08:00:00', '12:00:00', 'Ginásio IFAL', 10, 10);
 
 
-SELECT * FROM usuarios;
 
-SELECT * FROM Palestrante;
+
+
 
 SELECT * FROM Evento;
 
-SELECT * FROM Participante;
+SELECT
+    Evento.nome AS evento,
+    Evento.local,
+    Evento.data_inicio,
+    Evento.data_fim,
+    Usuarios.nome AS organizador
+FROM Evento
+INNER JOIN usuarios
+    ON Evento.idUsuario = usuarios.id;
+    
 
 SELECT * FROM Atividade;
 
-SELECT * FROM Inscricao;
+SELECT
+    Atividade.titulo AS atividade,
+    Atividade.tipo,
+    Evento.nome AS evento,
+    Palestrante.nome AS palestrante,
+    Atividade.carga_horaria
+FROM Atividade
+INNER JOIN Evento
+    ON Atividade.evento_id = Evento.id
+INNER JOIN Palestrante
+    ON Atividade.palestrante_id = Palestrante.id;
+
