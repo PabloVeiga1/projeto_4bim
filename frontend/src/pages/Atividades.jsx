@@ -15,6 +15,7 @@ import {
     IoTimeOutline,
 } from "react-icons/io5";
 
+import api from "../services/api";
 import "../styles/Dashboard.css";
 import "../styles/Atividades.css";
 
@@ -41,6 +42,21 @@ function Atividades() {
       })
       .catch((err) => console.error("Erro ao carregar usuário:", err));
   }, []);
+
+  useEffect(() => {
+    if (!estaEmDisponiveis) return;
+
+    setCarregando(true);
+    setErro("");
+
+    api("/atividades")
+      .then(setAtividades)
+      .catch((err) => {
+        console.error("Erro ao carregar atividades:", err);
+        setErro(err.message || "Não foi possível carregar as atividades.");
+      })
+      .finally(() => setCarregando(false));
+  }, [estaEmDisponiveis]);
 
   const handleLogout = async () => {
     try {
