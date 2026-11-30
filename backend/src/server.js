@@ -9,6 +9,7 @@ import PalestranteRoutes from "./routes/PalestranteRoutes.js";
 import UsuarioRoutes from "./routes/UsuarioRoutes.js";
 import dotenv from "dotenv";
 import RecuperarRoutes from "./routes/RecuperarRoutes.js";
+import InscricaoRoutes from "./routes/InscricaoRoutes.js";
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ app.use("/api/atividades", AtividadeRoutes);
 app.use("/api/palestrantes", PalestranteRoutes);
 app.use("/api/usuarios", UsuarioRoutes);
 app.use("/api/recuperar-senha", RecuperarRoutes);
+app.use("/api/inscricoes", InscricaoRoutes);
 
 app.listen(process.env.PORT || 3000, () => {
   console.log(`Servidor rodando em http://localhost:${process.env.PORT || 3000}`);
