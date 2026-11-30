@@ -281,6 +281,7 @@ export default function Eventos() {
                         title="Editar evento"
                       >
                         <IoPencilOutline />
+                        Editar
                       </Link>
 
                       <button

@@ -79,6 +79,14 @@ const router = createBrowserRouter([
     )
   },
   {
+    path: "/eventosform/:id",
+    element: (
+      <RotaPrivada>
+        <EventosForm />
+      </RotaPrivada>
+    )
+  },
+  {
     path: "/eventosform",
     element: (
       <RotaPrivada>
