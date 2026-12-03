@@ -86,7 +86,7 @@ export default class ParticipanteController {
     }
   }
 
-  static async criar(req, res) {
+  static async criar(req,res){
     const resultado = validarDados(req.body);
     if (resultado.erro) return res.status(400).json({ message: resultado.erro });
 

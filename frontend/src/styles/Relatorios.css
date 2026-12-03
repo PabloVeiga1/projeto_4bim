@@ -1,0 +1,81 @@
+.navbar-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-nav-dashboard,
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary-action {
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.relatorios-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.relatorio-tab {
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.relatorio-tab:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.relatorio-tab.ativa {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.th-center,
+.cell-center {
+  text-align: center;
+}
+
+.relatorio-badge {
+  display: inline-block;
+  min-width: 32px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.badge-azul {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-verde {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.badge-neutro {
+  background-color: #f1f5f9;
+  color: #334155;
+}

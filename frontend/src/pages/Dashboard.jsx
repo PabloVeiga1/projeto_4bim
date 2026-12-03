@@ -84,6 +84,11 @@ function Dashboard() {
             <span>Inscrições</span>
           </Link>
 
+          <Link to="/relatorios" className="nav-item">
+            <IoBarChartOutline className="nav-icon" />
+            <span>Relatórios</span>
+          </Link>
+
           <Link to="/palestrantes" className="nav-item">
             <IoMicOutline className="nav-icon" />
             <span>Palestrantes</span>
@@ -215,12 +220,12 @@ function Dashboard() {
               <p>Cadastro e gerenciamento de palestrantes convidados.</p>
             </Link>
 
-            <Link to="/inscricoes" className="acesso-card">
+            <Link to="/relatorios" className="acesso-card">
               <div className="card-top-row">
                 <IoBarChartOutline className="card-icon" />
               </div>
-              <h3>Resumo de inscrições</h3>
-              <p>Consulte inscrições, confirmações e presenças por atividade.</p>
+              <h3>Relatórios</h3>
+              <p>Consulte inscrições, carga horária e presenças agrupadas.</p>
             </Link>
           </div>
         </section>

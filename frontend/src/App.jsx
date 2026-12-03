@@ -18,6 +18,7 @@ import UsuariosForm from "./pages/UsuariosForm";
 
 import AtividadesForm from "./pages/AtividadesForm";
 import Inscricao from "./pages/Inscricao";
+import Relatorios from "./pages/Relatorios";
 
 // Componente simples para proteger rotas privadas sem Context API
 function RotaPrivada({ children }) {
@@ -180,6 +181,14 @@ const router = createBrowserRouter([
   element: (
     <RotaPrivada>
       <Inscricao />
+    </RotaPrivada>
+  )
+},
+{
+  path: "/relatorios",
+  element: (
+    <RotaPrivada>
+      <Relatorios />
     </RotaPrivada>
   )
 },
