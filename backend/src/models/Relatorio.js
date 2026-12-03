@@ -43,6 +43,24 @@ class Relatorio {
     `);
     return linhas;
   }
+
+  static async resumoDashboard() {
+    const [linhas] = await conexao.execute(`
+      SELECT
+        (SELECT COUNT(*) FROM Participante) AS totalParticipantes,
+        (SELECT COUNT(*) FROM Evento WHERE status = 'Aberto') AS totalEventosAtivos,
+        (SELECT COUNT(*) FROM Atividade) AS totalAtividades,
+        (SELECT COUNT(*) FROM Inscricao WHERE status = 'Confirmado') AS totalInscricoes
+    `);
+    return (
+      linhas[0] || {
+        totalParticipantes: 0,
+        totalEventosAtivos: 0,
+        totalAtividades: 0,
+        totalInscricoes: 0
+      }
+    );
+  }
 }
 
 export default Relatorio;

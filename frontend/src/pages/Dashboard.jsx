@@ -14,25 +14,57 @@ import {
   IoArrowForwardOutline
 } from "react-icons/io5";
 
+import apiRequest from "../services/api";
 import "../styles/Dashboard.css";
 
 function Dashboard() {
   const [usuario, setUsuario] = useState(null);
+  const [resumo, setResumo] = useState({
+    totalParticipantes: 0,
+    totalEventosAtivos: 0,
+    totalAtividades: 0,
+    totalInscricoes: 0
+  });
+  const [carregandoResumo, setCarregandoResumo] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
+    let ativo = true;
+
     fetch("http://localhost:3000/api/auth/me", {
       credentials: "include"
     })
       .then(async (response) => {
         const data = await response.json();
-        if (response.ok && data?.usuario) {
+        if (ativo && response.ok && data?.usuario) {
           setUsuario(data.usuario);
         }
       })
       .catch((err) => {
         console.error("Erro ao carregar usuário:", err);
       });
+
+    apiRequest("/relatorios/resumo")
+      .then((dados) => {
+        if (ativo && dados) {
+          setResumo({
+            totalParticipantes: Number(dados.totalParticipantes ?? 0),
+            totalEventosAtivos: Number(dados.totalEventosAtivos ?? 0),
+            totalAtividades: Number(dados.totalAtividades ?? 0),
+            totalInscricoes: Number(dados.totalInscricoes ?? 0)
+          });
+        }
+      })
+      .catch((err) => {
+        console.error("Erro ao carregar indicadores:", err);
+      })
+      .finally(() => {
+        if (ativo) setCarregandoResumo(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -142,25 +174,33 @@ function Dashboard() {
         <section className="dashboard-indicadores">
           <article className="indicador-card">
             <span className="indicador-rotulo">Participantes</span>
-            <h2 className="indicador-valor">0</h2>
+            <h2 className="indicador-valor">
+              {carregandoResumo ? "..." : resumo.totalParticipantes}
+            </h2>
             <p className="indicador-descricao">Membros cadastrados</p>
           </article>
 
           <article className="indicador-card">
             <span className="indicador-rotulo">Eventos Ativos</span>
-            <h2 className="indicador-valor">0</h2>
+            <h2 className="indicador-valor">
+              {carregandoResumo ? "..." : resumo.totalEventosAtivos}
+            </h2>
             <p className="indicador-descricao">Eventos em andamento</p>
           </article>
 
           <article className="indicador-card">
             <span className="indicador-rotulo">Atividades</span>
-            <h2 className="indicador-valor">0</h2>
+            <h2 className="indicador-valor">
+              {carregandoResumo ? "..." : resumo.totalAtividades}
+            </h2>
             <p className="indicador-descricao">Palestras e oficinas</p>
           </article>
 
           <article className="indicador-card">
             <span className="indicador-rotulo">Inscrições</span>
-            <h2 className="indicador-valor">0</h2>
+            <h2 className="indicador-valor">
+              {carregandoResumo ? "..." : resumo.totalInscricoes}
+            </h2>
             <p className="indicador-descricao">Inscrições confirmadas</p>
           </article>
         </section>

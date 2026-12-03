@@ -26,6 +26,19 @@ class RelatorioController {
       });
     }
   }
+
+  static async resumoDashboard(req, res) {
+    try {
+      const resumo = await Relatorio.resumoDashboard();
+      return res.status(200).json(resumo);
+    } catch (erro) {
+      console.error("Erro ao carregar resumo do dashboard:", erro);
+      return res.status(500).json({
+        message: "Erro ao carregar resumo do dashboard.",
+        erro: erro.message
+      });
+    }
+  }
 }
 
 export default RelatorioController;

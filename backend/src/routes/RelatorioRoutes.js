@@ -5,5 +5,6 @@ const router = Router();
 
 router.get("/participantes", RelatorioController.listarPorParticipante);
 router.get("/atividades", RelatorioController.listarPorAtividade);
+router.get("/resumo", RelatorioController.resumoDashboard);
 
 export default router;
