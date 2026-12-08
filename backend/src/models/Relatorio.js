@@ -44,6 +44,23 @@ class Relatorio {
     return linhas;
   }
 
+  static async eventosComOrganizadores() {
+  const [linhas] = await conexao.execute(`
+    SELECT
+      Evento.id,
+      Evento.nome AS evento,
+      Evento.local,
+      Evento.data_inicio,
+      Evento.data_fim,
+      Usuarios.nome AS organizador
+    FROM Evento
+    INNER JOIN usuarios
+      ON Evento.idUsuario = usuarios.id
+  `);
+
+  return linhas;
+}
+
   static async resumoDashboard() {
     const [linhas] = await conexao.execute(`
       SELECT
