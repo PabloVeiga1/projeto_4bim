@@ -27,6 +27,19 @@ class RelatorioController {
     }
   }
 
+  static async listarPorEvento(req, res) {
+  try {
+    const dados = await Relatorio.eventosComOrganizadores();
+    return res.status(200).json(dados);
+  } catch (erro) {
+    console.error("Erro ao gerar relatório de eventos:", erro);
+    return res.status(500).json({
+      message: "Erro ao gerar relatório de eventos.",
+      erro: erro.message
+    });
+  }
+}
+
   static async resumoDashboard(req, res) {
     try {
       const resumo = await Relatorio.resumoDashboard();
