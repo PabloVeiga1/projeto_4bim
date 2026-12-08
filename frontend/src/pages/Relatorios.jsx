@@ -23,6 +23,7 @@ export default function Relatorios() {
   const [abaAtiva, setAbaAtiva] = useState("participantes");
   const [relatorioParticipantes, setRelatorioParticipantes] = useState([]);
   const [relatorioAtividades, setRelatorioAtividades] = useState([]);
+  const [relatorioEventos, setRelatorioEventos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
@@ -34,12 +35,14 @@ export default function Relatorios() {
     setCarregando(true);
     setErro("");
     try {
-      const [dadosParticipantes, dadosAtividades] = await Promise.all([
+      const [dadosParticipantes, dadosAtividades, dadosEventos] = await Promise.all([
         apiRequest("/relatorios/participantes"),
-        apiRequest("/relatorios/atividades")
+        apiRequest("/relatorios/atividades"),
+        apiRequest("/relatorios/eventos")
       ]);
       setRelatorioParticipantes(dadosParticipantes);
       setRelatorioAtividades(dadosAtividades);
+      setRelatorioEventos(dadosEventos);
     } catch (error) {
       setErro(error.message || "Erro ao carregar relatórios.");
     } finally {
@@ -52,12 +55,14 @@ export default function Relatorios() {
 
     Promise.all([
       apiRequest("/relatorios/participantes"),
-      apiRequest("/relatorios/atividades")
+      apiRequest("/relatorios/atividades"),
+      apiRequest("/relatorios/eventos")
     ])
-      .then(([dadosParticipantes, dadosAtividades]) => {
+      .then(([dadosParticipantes, dadosAtividades, dadosEventos]) => {
         if (ativo) {
           setRelatorioParticipantes(dadosParticipantes);
           setRelatorioAtividades(dadosAtividades);
+          setRelatorioEventos(dadosEventos);
         }
       })
       .catch((error) => {
@@ -101,25 +106,35 @@ export default function Relatorios() {
   const dadosFiltrados = useMemo(() => {
     const termo = busca.toLowerCase();
 
-    if (abaAtiva === "participantes") {
-      return relatorioParticipantes.filter((item) => {
-        return (
-          item.nome?.toLowerCase().includes(termo) ||
-          item.email?.toLowerCase().includes(termo) ||
-          item.instituicao?.toLowerCase().includes(termo) ||
-          item.curso?.toLowerCase().includes(termo)
-        );
-      });
-    }
-
-    return relatorioAtividades.filter((item) => {
+  if (abaAtiva === "participantes") {
+    return relatorioParticipantes.filter((item) => {
       return (
-        item.titulo?.toLowerCase().includes(termo) ||
-        item.tipo?.toLowerCase().includes(termo) ||
-        item.evento_nome?.toLowerCase().includes(termo)
+        item.nome?.toLowerCase().includes(termo) ||
+        item.email?.toLowerCase().includes(termo) ||
+        item.instituicao?.toLowerCase().includes(termo) ||
+        item.curso?.toLowerCase().includes(termo)
       );
     });
-  }, [abaAtiva, busca, relatorioParticipantes, relatorioAtividades]);
+  }
+
+  if (abaAtiva === "eventos") {
+    return relatorioEventos.filter((item) => {
+      return (
+        item.evento?.toLowerCase().includes(termo) ||
+        item.local?.toLowerCase().includes(termo) ||
+        item.organizador?.toLowerCase().includes(termo)
+      );
+    });
+  }
+
+  return relatorioAtividades.filter((item) => {
+    return (
+      item.titulo?.toLowerCase().includes(termo) ||
+      item.tipo?.toLowerCase().includes(termo) ||
+      item.evento_nome?.toLowerCase().includes(termo)
+    );
+  });
+}, [abaAtiva,busca,relatorioParticipantes,relatorioAtividades,relatorioEventos]);
 
   const totalPaginas = Math.ceil(dadosFiltrados.length / PAGE_SIZE);
   const paginaAtual = totalPaginas > 0 ? Math.min(pagina, totalPaginas - 1) : 0;
@@ -224,17 +239,27 @@ export default function Relatorios() {
           >
             Atividades e Ocupação
           </button>
+
+          <button
+  type="button"
+  className={`relatorio-tab ${abaAtiva === "eventos" ? "ativa" : ""}`}
+  onClick={() => handleTrocarAba("eventos")}
+>
+  Eventos e Organizadores
+</button>
         </div>
 
         <div className="filters-bar">
           <div className="search-wrapper">
             <input
               type="text"
-              placeholder={
-                abaAtiva === "participantes"
-                  ? "Pesquisar por participante, e-mail, instituição ou curso..."
-                  : "Pesquisar por atividade, tipo ou evento..."
-              }
+             placeholder={
+  abaAtiva === "participantes"
+    ? "Pesquisar por participante, e-mail, instituição ou curso..."
+    : abaAtiva === "eventos"
+      ? "Pesquisar por evento, local ou organizador..."
+      : "Pesquisar por atividade, tipo ou evento..."
+}
               value={busca}
               onChange={(e) => handleBuscaChange(e.target.value)}
               className="input-search"
@@ -252,145 +277,196 @@ export default function Relatorios() {
           </div>
         </div>
 
-        <div className="table-wrapper">
-          {abaAtiva === "participantes" ? (
-            <table className="solid-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Participante</th>
-                  <th>E-mail</th>
-                  <th>Instituição / Curso</th>
-                  <th>Tipo</th>
-                  <th className="th-center">Inscrições</th>
-                  <th className="th-center">Carga Horária</th>
-                  <th className="th-center">Presenças</th>
-                </tr>
-              </thead>
-              <tbody>
-                {carregando ? (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      Carregando relatório...
-                    </td>
-                  </tr>
-                ) : erro ? (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      {erro}{" "}
-                      <button type="button" onClick={carregarRelatorios}>
-                        Tentar novamente
-                      </button>
-                    </td>
-                  </tr>
-                ) : dadosPagina.length > 0 ? (
-                  dadosPagina.map((p) => (
-                    <tr key={p.id}>
-                      <td className="cell-id">{p.id}</td>
-                      <td className="cell-name">{p.nome}</td>
-                      <td className="cell-email">{p.email}</td>
-                      <td className="cell-sub">
-                        {p.instituicao || "—"} · {p.curso || "—"}
-                      </td>
-                      <td>
-                        <span className="pill-nivel">
-                          {formatarTipoParticipante(p.tipo)}
-                        </span>
-                      </td>
-                      <td className="cell-center">
-                        <span className="relatorio-badge badge-azul">
-                          {Number(p.total_inscricoes)}
-                        </span>
-                      </td>
-                      <td className="cell-center">
-                        <span className="relatorio-badge badge-neutro">
-                          {Number(p.carga_horaria_total)}h
-                        </span>
-                      </td>
-                      <td className="cell-center">
-                        <span className="relatorio-badge badge-verde">
-                          {Number(p.total_presencas)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      {busca
-                        ? "Nenhum participante encontrado para o filtro informado."
-                        : "Nenhuma inscrição cadastrada no banco de dados ainda."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          ) : (
-            <table className="solid-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Atividade</th>
-                  <th>Evento</th>
-                  <th>Tipo</th>
-                  <th>Data</th>
-                  <th className="th-center">Vagas</th>
-                  <th className="th-center">Inscritos</th>
-                  <th className="th-center">Presentes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {carregando ? (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      Carregando relatório...
-                    </td>
-                  </tr>
-                ) : erro ? (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      {erro}{" "}
-                      <button type="button" onClick={carregarRelatorios}>
-                        Tentar novamente
-                      </button>
-                    </td>
-                  </tr>
-                ) : dadosPagina.length > 0 ? (
-                  dadosPagina.map((a) => (
-                    <tr key={a.id}>
-                      <td className="cell-id">{a.id}</td>
-                      <td className="cell-name">{a.titulo}</td>
-                      <td className="cell-sub">{a.evento_nome || "—"}</td>
-                      <td>
-                        <span className="pill-nivel">{a.tipo}</span>
-                      </td>
-                      <td>{formatarData(a.data)}</td>
-                      <td className="cell-center">{a.vagas ?? "—"}</td>
-                      <td className="cell-center">
-                        <span className="relatorio-badge badge-azul">
-                          {Number(a.total_inscritos)}
-                        </span>
-                      </td>
-                      <td className="cell-center">
-                        <span className="relatorio-badge badge-verde">
-                          {Number(a.total_presentes)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="8" className="empty-message">
-                      {busca
-                        ? "Nenhuma atividade encontrada para o filtro informado."
-                        : "Nenhuma atividade possui inscrições cadastradas no banco de dados ainda."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          )}
-        </div>
+        
+<div className="table-wrapper">
+  {abaAtiva === "participantes" ? (
+    <table className="solid-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Participante</th>
+          <th>E-mail</th>
+          <th>Instituição / Curso</th>
+          <th>Tipo</th>
+          <th className="th-center">Inscrições</th>
+          <th className="th-center">Carga Horária</th>
+          <th className="th-center">Presenças</th>
+        </tr>
+      </thead>
+      <tbody>
+        {carregando ? (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              Carregando relatório...
+            </td>
+          </tr>
+        ) : erro ? (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              {erro}{" "}
+              <button type="button" onClick={carregarRelatorios}>
+                Tentar novamente
+              </button>
+            </td>
+          </tr>
+        ) : dadosPagina.length > 0 ? (
+          dadosPagina.map((p) => (
+            <tr key={p.id}>
+              <td className="cell-id">{p.id}</td>
+              <td className="cell-name">{p.nome}</td>
+              <td className="cell-email">{p.email}</td>
+              <td className="cell-sub">
+                {p.instituicao || "—"} · {p.curso || "—"}
+              </td>
+              <td>
+                <span className="pill-nivel">
+                  {formatarTipoParticipante(p.tipo)}
+                </span>
+              </td>
+              <td className="cell-center">
+                <span className="relatorio-badge badge-azul">
+                  {Number(p.total_inscricoes)}
+                </span>
+              </td>
+              <td className="cell-center">
+                <span className="relatorio-badge badge-neutro">
+                  {Number(p.carga_horaria_total)}h
+                </span>
+              </td>
+              <td className="cell-center">
+                <span className="relatorio-badge badge-verde">
+                  {Number(p.total_presencas)}
+                </span>
+              </td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              {busca
+                ? "Nenhum participante encontrado para o filtro informado."
+                : "Nenhuma inscrição cadastrada no banco de dados ainda."}
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  ) : abaAtiva === "eventos" ? (
+    <table className="solid-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Evento</th>
+          <th>Local</th>
+          <th>Data de Início</th>
+          <th>Data de Término</th>
+          <th>Organizador</th>
+        </tr>
+      </thead>
+      <tbody>
+        {carregando ? (
+          <tr>
+            <td colSpan="6" className="empty-message">
+              Carregando relatório...
+            </td>
+          </tr>
+        ) : erro ? (
+          <tr>
+            <td colSpan="6" className="empty-message">
+              {erro}{" "}
+              <button type="button" onClick={carregarRelatorios}>
+                Tentar novamente
+              </button>
+            </td>
+          </tr>
+        ) : dadosPagina.length > 0 ? (
+          dadosPagina.map((evento) => (
+            <tr key={evento.id}>
+              <td className="cell-id">{evento.id}</td>
+              <td className="cell-name">{evento.evento}</td>
+              <td className="cell-sub">{evento.local || "—"}</td>
+              <td>{formatarData(evento.data_inicio)}</td>
+              <td>{formatarData(evento.data_fim)}</td>
+              <td>{evento.organizador || "—"}</td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="6" className="empty-message">
+              {busca
+                ? "Nenhum evento encontrado para o filtro informado."
+                : "Nenhum evento cadastrado no banco de dados."}
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  ) : (
+    <table className="solid-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Atividade</th>
+          <th>Evento</th>
+          <th>Tipo</th>
+          <th>Data</th>
+          <th className="th-center">Vagas</th>
+          <th className="th-center">Inscritos</th>
+          <th className="th-center">Presentes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {carregando ? (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              Carregando relatório...
+            </td>
+          </tr>
+        ) : erro ? (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              {erro}{" "}
+              <button type="button" onClick={carregarRelatorios}>
+                Tentar novamente
+              </button>
+            </td>
+          </tr>
+        ) : dadosPagina.length > 0 ? (
+          dadosPagina.map((a) => (
+            <tr key={a.id}>
+              <td className="cell-id">{a.id}</td>
+              <td className="cell-name">{a.titulo}</td>
+              <td className="cell-sub">{a.evento_nome || "—"}</td>
+              <td>
+                <span className="pill-nivel">{a.tipo}</span>
+              </td>
+              <td>{formatarData(a.data)}</td>
+              <td className="cell-center">{a.vagas ?? "—"}</td>
+              <td className="cell-center">
+                <span className="relatorio-badge badge-azul">
+                  {Number(a.total_inscritos)}
+                </span>
+              </td>
+              <td className="cell-center">
+                <span className="relatorio-badge badge-verde">
+                  {Number(a.total_presentes)}
+                </span>
+              </td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="8" className="empty-message">
+              {busca
+                ? "Nenhuma atividade encontrada para o filtro informado."
+                : "Nenhuma atividade possui inscrições cadastradas no banco de dados ainda."}
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  )}
+</div>
 
         {totalPaginas > 1 && (
           <div className="paginacao-bar">
